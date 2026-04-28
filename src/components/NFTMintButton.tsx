@@ -118,6 +118,19 @@ export default function NFTMintButton({
       const walletPubkey = new PublicKey(walletAddress);
       const archetypeConfig = archetypesData.find((a) => a.name === archetype);
 
+      const rarity = CORE_TYPES.includes(archetype) ? "Common" : "Rare";
+      const metadataParams = new URLSearchParams({
+        name: archetypeConfig?.name ?? archetype,
+        cv: String(scores.CV),
+        tm: String(scores.TM),
+        im: String(scores.IM),
+        cp: String(scores.CP),
+        cu: String(scores.CU),
+        rarity,
+      });
+      const baseUrl = window.location.origin;
+      const metadataUri = `${baseUrl}/api/nft/metadata?${metadataParams.toString()}`;
+
       const result = await mintCbtiNft(walletPubkey, signWithWallet, {
         name: `CBTI: ${archetypeConfig?.name ?? archetype}`,
         cnName: archetypeConfig?.cnName ?? "",
@@ -127,8 +140,8 @@ export default function NFTMintButton({
         im: scores.IM,
         cp: scores.CP,
         cu: scores.CU,
-        rarity: CORE_TYPES.includes(archetype) ? "Common" : "Rare",
-        uri: `https://cbti.app/nft/metadata/${hashWallet(walletAddress)}.json`,
+        rarity,
+        uri: metadataUri,
       });
 
       setTxSignature(result.txSignature);

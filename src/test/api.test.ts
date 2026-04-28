@@ -1,7 +1,41 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { GET } from "@/app/api/questions/start/route";
 import { POST as submitPost } from "@/app/api/questions/submit/route";
 import { POST as calibratePost } from "@/app/api/wallet/calibrate/route";
+
+// Mock the on-chain analyzer to avoid real RPC calls in tests
+vi.mock("@/lib/onchainAnalyzer", () => ({
+  analyzeWallet: vi.fn().mockResolvedValue({
+    behavior: {
+      hasHighConviction: true,
+      hasGoodTiming: false,
+      hasImpulseBuys: true,
+      hasCopiumHolds: false,
+      hasMintActivity: true,
+    },
+    analysis: {
+      totalTxCount: 25,
+      swapCount: 8,
+      mintCount: 5,
+      transferCount: 12,
+      oldestTxAge: 45,
+      avgTimeBetweenTx: 24,
+      uniquePrograms: 15,
+      hasNightActivity: true,
+      recentBurstCount: 3,
+    },
+  }),
+  analyzeEVMWallet: vi.fn().mockReturnValue({
+    behavior: {
+      hasHighConviction: false,
+      hasGoodTiming: true,
+      hasImpulseBuys: false,
+      hasCopiumHolds: true,
+      hasMintActivity: false,
+    },
+    analysis: { totalTxCount: 0, swapCount: 0, mintCount: 0, transferCount: 0, oldestTxAge: 0, avgTimeBetweenTx: 0, uniquePrograms: 0, hasNightActivity: false, recentBurstCount: 0 },
+  }),
+}));
 
 describe("GET /api/questions/start", () => {
   it("returns sessionId and 8 questions", async () => {
